@@ -6,7 +6,21 @@ A high-level view of how the Villagio prototype is progressing. The product code
 
 ---
 
+## December 2026
+
+### Dec 3: Snap-to-List running on the real model, baseline evaluation
+- **AI-prefilled listings, end to end.** A parent's photos go in, a prefilled listing comes out, on the real multimodal model. Real calls caught two issues a mock could not (a schema form the API rejects, a title wrapped in JSON); both are fixed.
+- **Baseline evaluation on 10 items.** Product type 90 %, brand 100 %, size 100 % (both readable labels read, nothing invented elsewhere), p90 latency 4.4 s, about $0.0009 per listing. Condition is weak (40 %) and is always flagged for the parent to confirm.
+- **Market-based pricing decided.** The suggested price will come from second-hand prices observed on real listings, adjusted for condition and, where it matters, size.
+
+→ Full write-up in [`snap-to-list.md`](snap-to-list.md)
+
 ## November 2026
+
+### Nov 16: Snap-to-List, AI-prefilled listings (built)
+- **From photos to a prefilled form.** One to three photos and an optional hint; the existing form comes back prefilled, with uncertain fields framed « À vérifier » or « Non détecté ». If the analysis fails, the manual form is untouched.
+- **Safety by design.** The API key stays on the server, location data is stripped from photos, and any child's name read on a sewn label is removed from the text and never logged.
+- **Measurable from day one.** Every analysis is logged with model, prompt version, latency and cost, and an evaluation harness scores each field on a fixed test set.
 
 ### Nov 5: families and activities, two-screen publishing
 - **Families and activities.** One shared catalogue structures the whole product. It has four families (Sport, Dance, Music, Arts), each with its activities, and it drives publishing, search and link previews.
@@ -40,4 +54,4 @@ A high-level view of how the Villagio prototype is progressing. The product code
 
 ---
 
-**Next up:** smoother navigation, local search by club and neighbourhood, and messaging between parents.
+**Next up:** market-based price suggestions for Snap-to-List, local search by club and neighbourhood, and messaging between parents.

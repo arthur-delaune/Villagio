@@ -63,7 +63,9 @@ The demand for a kid's activity gear is **concentrated in one place: the club.**
 
 ## Build progress
 
-The clickable prototype is under way. The prototype now runs on a **full design system (v1)**: brand guidelines, logo, icons and redesigned pages. **Club spaces**, the core differentiator, are live in demo: a club directory, club pages, and access by club code. A shared catalogue of **four families and their activities** drives the product. Publishing takes **two screens**, and **helmet safety standards are shown to buyers**. Homepage, listings, search, **WhatsApp sharing** and **free give-aways** are built.
+The clickable prototype is under way. The prototype now runs on a **full design system (v1)**: brand guidelines, logo, icons and redesigned pages. **Club spaces**, the core differentiator, are live in demo: a club directory, club pages, and access by club code. A shared catalogue of **four families and their activities** drives the product. Publishing takes **two screens**, and **helmet safety standards are shown to buyers**. Homepage, listings, search, **WhatsApp sharing** and **free give-aways** are built. **Snap-to-List** prefills a listing from one to three photos with a multimodal model: on a 10-item baseline it identifies the product type 90 % of the time and the brand every time, reads visible size labels, invents nothing, and answers in under 5 s.
+
+→ AI feature write-up in [`docs/snap-to-list.md`](docs/snap-to-list.md)
 
 → Milestones in [`docs/build-log.md`](docs/build-log.md)
 
@@ -84,6 +86,7 @@ The clickable prototype is under way. The prototype now runs on a **full design 
 - Designed the **business model** logic and the lean, concierge-first validation plan
 - Built the **market survey** and the incubator KPI framework
 - Building the **prototype's front end** with AI-assisted development: design system v1, homepage, listings, the publish flow, search and club spaces ([build log](docs/build-log.md))
+- Designed and built **Snap-to-List**, the AI listing assistant: output contract, confidence-driven review UI, child-name redaction, cost and latency logging, and a field-level evaluation harness ([write-up](docs/snap-to-list.md))
 
 *The product code lives in a separate, private repository maintained by the team.*
 
