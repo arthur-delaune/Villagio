@@ -100,6 +100,35 @@ Same model, same items, only the prompt changes. Each version was run on the ful
 - **v3 introduced a regression that only new items exposed**: a rule meant to reject non-gear photos made the model reject a clarinet photographed in a kitchen. v4 narrowed the rule (and then rejected a bugle); v5 removed it. The rule was unnecessary: when photos show no item for sale, the model already returns "nothing recognised", and the interface then prefills nothing.
 - **Condition stays the weak field** (around 60 %), but every remaining condition error is under the confidence threshold, so the parent is always asked to check it.
 
+### Stricter measurement and v6 (in production)
+
+Before going further, we tightened how a version wins. The same prompt run twice on the same items moved by up to **3 points on the mean** and **5 points on condition**. Any smaller gain is noise.
+
+**The rules we now apply:**
+- **Full test set, repeated runs.** Every version runs on all 33 items, twice, and is compared on the average of the two runs.
+- **A version wins only if** its gain on the targeted metric exceeds the run-to-run spread, with no regression beyond that spread elsewhere.
+- **Serious errors are counted apart.** For brand and size, an **invention** (a value that is wrong, or given when nothing is readable) is separated from a **miss** (left empty when a label was readable). Misses are tolerated, since the parent fills them in. Inventions are not.
+- **A frozen hold-out.** The 33 items are split once (23 for tuning, 10 for control) so that any future automated tuning can be checked on items it never saw.
+
+| 33 items × 2 runs | v5 (reference) | **v6 (in production)** |
+|---|---|---|
+| Change | — | Always pick the most specific activity in the catalogue |
+| **Activity** | 88 % (85–91) | **100 % (100–100)** |
+| Product type · colour | 100 % · 100 % | 100 % · 100 % |
+| Brand · size | 94 % · 91 % | 94 % · 92 % |
+| Size invented with confidence ≥ 0.7 | 0 | **0** |
+| Brand invented with confidence ≥ 0.7 | 0 | 0.5 (one item, see below) |
+| Latency p90 | 4.6 s | 4.6 s |
+
+**Targets** (set before measuring v6): no brand or size invented with confidence ≥ 0.7; activity ≥ 95 % when confidence is ≥ 0.7; p90 latency under 6 s. All are met except one open case: a brand read as « Skifty » instead of « Skirfy », in every version, with a confidence that hovers around the threshold.
+
+### Two decisions the data forced
+
+1. **Stop tuning condition with the prompt.** Across six versions condition moved between roughly 50 % and 76 %, with errors in both directions, and the model itself rated its confidence below 0.7 on 30 of 33 items. This is not a prompt problem: wear is hard to judge from phone photos, and even the human labels are a judgement call. **Condition is now never preselected.** The AI's suggestion is highlighted as « suggéré », and the parent must confirm it with one tap.
+2. **Move the size safeguard from the prompt into the code.** The prompt already forbade guessing a size, yet low-confidence estimates (« 14 pouces » for a bike, « 20 » for a jersey) still appeared. Size is now prefilled only at confidence ≥ 0.7, in the form and in the price calculation. A rule written in code holds; a rule written in a prompt is a request.
+
+**One more lesson:** when we checked the photos behind the "errors", several brands the model was penalised for (on a paint box, a pottery kit, a bike frame, swimming goggles) were printed on the item and missing from our own labels. Before improving the model, we had to fix the ground truth.
+
 ## Market-based price suggestion
 
 The suggested price is a **median of real second-hand listings**, collected by hand from marketplaces (there is no public API to call live):
@@ -113,6 +142,7 @@ What the parent sees: « Se vend 14 à 17 € d'occasion (3 annonces, pointure e
 
 ## Next
 
-1. **Collect price observations** (5–8 listings per item) so that every common item gets a market price.
-2. **Improve condition**, the weakest field: more photos per item, or asking the parent one quick question instead of guessing.
-3. **Grow the test set** with more readable size labels and run each prompt several times, to separate real gains from run-to-run variation.
+1. **Keep the real-world signal.** Store, for every published listing, what the AI proposed and what the parent finally published. Today only the list of corrected fields is logged, and production logs expire.
+2. **Watch for anchoring on condition.** If parents almost never change the suggested condition while the test set says it is right only about half the time, they are confirming without looking, and the suggestion should go.
+3. **A monitoring agent instead of more prompt versions.** A weekly job that tracks the correction rate per field, alerts on a rise, and turns listings corrected by parents into new test items. The test set then grows by itself, and the 10-item hold-out stops being the limit.
+4. **Collect price observations** (5–8 listings per item) so that every common item gets a market price.

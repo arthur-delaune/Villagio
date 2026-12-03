@@ -86,6 +86,7 @@ The clickable prototype is under way. The prototype now runs on a **full design 
 - Designed the **business model** logic and the lean, concierge-first validation plan
 - Built the **market survey** and the incubator KPI framework
 - Building the **prototype's front end** with AI-assisted development: design system v1, homepage, listings, the publish flow, search and club spaces ([build log](docs/build-log.md))
+- Shipped **Snap-to-List**, an AI assistant that turns 1–3 photos into a prefilled listing, and built its **evaluation**: a 33-item hand-labelled test set, repeated runs to separate real gains from noise, inventions counted apart from misses. Six measured prompt versions; the latest lifted activity recognition from 88 % to 100 % on the full test set, with no invented size ([case study](docs/snap-to-list.md))
 - Designed and built **Snap-to-List**, the AI listing assistant: output contract, confidence-driven review UI, child-name redaction, cost and latency logging, and a field-level evaluation harness ([write-up](docs/snap-to-list.md))
 
 *The product code lives in a separate, private repository maintained by the team.*
