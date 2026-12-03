@@ -51,6 +51,8 @@ Browser ◀──────────────── prefilled draft + fl
 | **Price is computed from the market, not generated** | A model's price is unexplainable; a median of real second-hand listings can be shown and trusted |
 | **No price rather than a wrong price** | When size changes the price (a 1/4 vs. a 4/4 violin) and the size is unreadable, no suggestion is made |
 | **Publishing never blocks** | Size is free text and optional; a parent who does not know the size can still list |
+| **Condition is always confirmed by the parent** | The model is right about condition only about 6 times out of 10, so its suggestion is highlighted but never pre-selected: one tap to confirm |
+| **Brand and size are pre-filled only above 0.7 confidence** | Below that, the field stays empty and flagged; on 33 items × 2 runs, no brand or size was invented at or above that threshold |
 | **No new colours, no new menus** | The review screen uses the existing design system; listing must stay fast |
 | **"Fields edited by the parent" is logged at publication** | It is the real-world accuracy signal, beyond the test set |
 
@@ -129,6 +131,20 @@ Before going further, we tightened how a version wins. The same prompt run twice
 
 **One more lesson:** when we checked the photos behind the "errors", several brands the model was penalised for (on a paint box, a pottery kit, a bike frame, swimming goggles) were printed on the item and missing from our own labels. Before improving the model, we had to fix the ground truth.
 
+### Measuring honestly on a noisy bench
+
+The same prompt run twice does not give the same numbers (up to 5 points apart). From v5 on, every version is measured on **all 33 items, twice**, and kept only if it beats the reference by more than the gap between runs, on the metric it targets, without regressing elsewhere. Brand and size errors are split into **inventions** (a wrong or made-up value — the serious kind) and **misses** (an empty field where a value was readable — tolerated, the parent completes it). A fixed random split sets aside 10 holdout items for future automated tuning.
+
+| | v5 (reference) | **v6 (in production)** |
+|---|---|---|
+| Activity | 88 % (85–91) | **100 % (100–100)** |
+| Brand or size invented at confidence ≥ 0.7 | 0 | 0 for size; one recurring misread brand whose confidence hovers around the threshold |
+| p90 latency | 4.6 s | 4.6 s |
+
+## Learning from parents in production
+
+Every analysis, and the listing that follows, is stored (EU region, server-only access, no photos, no names): what the AI proposed, its confidence, and what the parent finally published. A report gives the **correction rate per field** — the real-world accuracy signal, beyond any test set — and watches for **anchoring** on condition: if parents almost never change the suggested condition while the model is right only about 6 times out of 10, they are confirming without looking, and the suggestion will be removed. Corrected listings will feed the test set, so it grows with real usage.
+
 ## Market-based price suggestion
 
 The suggested price is a **median of real second-hand listings**, collected by hand from marketplaces (there is no public API to call live):
@@ -142,7 +158,6 @@ What the parent sees: « Se vend 14 à 17 € d'occasion (3 annonces, pointure e
 
 ## Next
 
-1. **Keep the real-world signal.** Store, for every published listing, what the AI proposed and what the parent finally published. Today only the list of corrected fields is logged, and production logs expire.
-2. **Watch for anchoring on condition.** If parents almost never change the suggested condition while the test set says it is right only about half the time, they are confirming without looking, and the suggestion should go.
-3. **A monitoring agent instead of more prompt versions.** A weekly job that tracks the correction rate per field, alerts on a rise, and turns listings corrected by parents into new test items. The test set then grows by itself, and the 10-item hold-out stops being the limit.
-4. **Collect price observations** (5–8 listings per item) so that every common item gets a market price.
+1. **Collect price observations** (5–8 listings per item) so that every common item gets a market price.
+2. **Watch the parents' correction rates** weekly, starting with condition (anchoring) and brand.
+3. **Grow the test set from corrected listings**, so that measurement reflects real usage rather than a curated sample.
