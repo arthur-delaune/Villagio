@@ -58,9 +58,9 @@ Browser ◀──────────────── prefilled draft + fl
 
 A fixed test set, run through the same endpoint as the app, scored field by field against a hand-written ground truth.
 
-**Test set (21 items).** 7 demo photos and 14 of the team's own items, 5 of them with a readable size label: judo gi, violin, football boots, guitars, hockey skates, bike helmet, painter's box, keyboard, track jackets, leggings, drum kit, rugby headgear, ballet set, acrylic paint set, pottery kit, football shirt, bugle, kids' bike.
+**Test set (33 items).** 7 demo photos and 26 of the team's own items: judo gi, violin, football boots, guitars, hockey skates, bike helmet, painter's box, keyboard, track jackets, leggings, drum kit, rugby headgear, ballet set and shoes, acrylic paint set, pottery kit, football kits, bugle, clarinet, kids' bike, fencing jacket, tennis and padel rackets, swimming cap and goggles, bead and toy tool kits, a puzzle.
 
-### Results (prompt v1, 3 Dec 2026)
+### First results (prompt v1, 3 Dec 2026, first 21 items)
 
 | Field | Baseline `eval-v1` (10 items) | Extended `eval-v1.2` (21 items) |
 |---|---|---|
@@ -82,6 +82,24 @@ A fixed test set, run through the same endpoint as the app, scored field by fiel
 - The model sometimes wrapped the title in the structure of the scored fields (`{"value": …}`) — now unwrapped deterministically, so raw JSON never reaches a parent.
 - A screenshot of an online shop produced the title « Photo non exploitable » — the form is now left untouched in that case.
 
+## Improving the prompt: a measured before / after
+
+Same model, same items, only the prompt changes. Each version was run on the full test set; answers vary from one run to the next, so results are read with that margin.
+
+| | v1 (baseline) | v2 | v3 | v4 | **v5 (in production)** |
+|---|---|---|---|---|---|
+| Change | — | condition rubric, seller-style descriptions | + no "photo" wording, capped condition confidence | narrower "not gear" rule | **"not gear" rule removed** |
+| Original 21 items, mean per field | 91–92 % | 94 % | 90–93 % | 88 % | **89 %** |
+| 12 new items, mean per field | — | — | 75 % | 79 % | **85 %** |
+| Descriptions mentioning what is missing or "the photos" | **7–13 / 21** | 9 / 21 | 1–2 / 21 | 1 / 21 | **0 / 21** |
+| Condition | 57–62 % | 76 % | 62–67 % | 62 % | 52–62 % |
+
+**What the iterations taught.**
+- **The clearest gain is the descriptions**: they now read like a seller's listing ("Aucun défaut apparent.") instead of an analysis report.
+- **v2 fixed one problem and created another**: its condition rubric made the model write "no visible defect on the photo". Only the description metric revealed it; v3 fixed it.
+- **v3 introduced a regression that only new items exposed**: a rule meant to reject non-gear photos made the model reject a clarinet photographed in a kitchen. v4 narrowed the rule (and then rejected a bugle); v5 removed it. The rule was unnecessary: when photos show no item for sale, the model already returns "nothing recognised", and the interface then prefills nothing.
+- **Condition stays the weak field** (around 60 %), but every remaining condition error is under the confidence threshold, so the parent is always asked to check it.
+
 ## Market-based price suggestion
 
 The suggested price is a **median of real second-hand listings**, collected by hand from marketplaces (there is no public API to call live):
@@ -96,5 +114,5 @@ What the parent sees: « Se vend 14 à 17 € d'occasion (3 annonces, pointure e
 ## Next
 
 1. **Collect price observations** (5–8 listings per item) so that every common item gets a market price.
-2. **Prompt v2**, measured against `eval-v1`: better condition estimates, no "size not visible" sentences in public descriptions, no English words, no contradictions.
-3. **Grow the test set** with more readable size labels, the field where a larger sample matters most.
+2. **Improve condition**, the weakest field: more photos per item, or asking the parent one quick question instead of guessing.
+3. **Grow the test set** with more readable size labels and run each prompt several times, to separate real gains from run-to-run variation.
