@@ -92,7 +92,7 @@ Same model, same items, only the prompt changes. Each version was run on the ful
 | Original 21 items, mean per field | 91–92 % | 94 % | 90–93 % | 88 % | **89 %** |
 | 12 new items, mean per field | — | — | 75 % | 79 % | **85 %** |
 | Descriptions mentioning what is missing or "the photos" | **7–13 / 21** | 9 / 21 | 1–2 / 21 | 1 / 21 | **0 / 21** |
-| Condition | 57–62 % | 76 % | 62–67 % | 62 % | 52–62 % |
+| Condition | 57–62 % | 76 % | 62–67 % | 62 % | 52 % |
 
 **What the iterations taught.**
 - **The clearest gain is the descriptions**: they now read like a seller's listing ("Aucun défaut apparent.") instead of an analysis report.
