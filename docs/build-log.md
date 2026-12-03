@@ -15,6 +15,7 @@ A high-level view of how the Villagio prototype is progressing. The product code
 - **Evaluation extended to 21 items.** Product type 95 %, brand 95 %, colour 100 %, size 95 %, p90 latency 4.6 s, about $0.001 per listing. Two "errors" turned out to be the model being right: the brands were printed on the box and on the bike frame.
 - **Market-based price suggestions.** The suggested price comes from second-hand prices observed on real listings, per item and per size band where size really changes the price, adjusted for condition, with a range. If the size matters but cannot be read, no price is suggested rather than a wrong one.
 - **Honest measurement and learning from parents.** Each prompt version is now measured twice on all 33 items, with made-up brands or sizes counted apart from mere misses; v6 lifted activity to 100 % and is live. Condition is always confirmed by the parent with one tap, and brand and size are pre-filled only when the model is confident. Every correction parents make before publishing is stored (EU, server-only, no photos) and reported per field — the real-world accuracy signal.
+- **Learning loop live in production.** Analyses and parents' corrections are now written to a database hosted in the EU (Paris region), reachable only by the server, with no photos and no names. Verified on the deployed site: a test analysis (rugby headgear, read correctly in 4 s, about $0.0008) was recorded, then deleted.
 - **Publishing that never blocks.** Size is now one free-text field (« 150 cm », « 11-12 ans », « M », « pointure 34 »); left empty, the listing shows « Taille unique ». The helmet and protection questions were removed from the form to keep listing fast.
 
 ## November 2026
@@ -56,4 +57,4 @@ A high-level view of how the Villagio prototype is progressing. The product code
 
 ---
 
-**Next up:** collecting second-hand price observations, a measured prompt v2 for Snap-to-List, local search by club and neighbourhood.
+**Next up:** collecting second-hand price observations, a weekly review of parents' correction rates (condition first), local search by club and neighbourhood.
