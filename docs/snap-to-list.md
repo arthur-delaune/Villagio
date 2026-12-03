@@ -19,10 +19,10 @@ Supply is the bottleneck of any C2C marketplace. Every second a parent spends ty
 ## User flow
 
 1. **Snap.** Under the photo picker: an optional hint (« ex. : karaté, porté 1 an ») and the **« Générer mon annonce »** button.
-2. **Review.** The existing form opens prefilled. Fields the model is unsure about (confidence < 0.7, or nothing detected) are framed **« À vérifier »** or **« Non détecté »**.
+2. **Review.** The existing form opens prefilled. Fields the model is unsure about (confidence < 0.7, or nothing detected) are framed **« À vérifier »** or **« Non détecté »**. Size is written in plain words in a single free-text field (« 152 cm », « Pointure 34 », « 10 ans », « M »); it is never mandatory, and an empty size shows « Taille unique ».
 3. **Publish.** Unchanged flow. Afterwards, « Passer le relais d'un autre article » loops back to step 1.
 
-**Fallback.** If the analysis fails or takes more than 15 s, the parent sees a single sentence and the empty manual form. The manual form always works.
+**Fallback.** If the analysis fails or takes more than 15 s, the parent sees a single sentence and the empty manual form. If the photos show no recognisable gear (a screenshot of an online shop, a blurry shot), nothing is prefilled and the parent is told which photo would help. The manual form always works.
 
 ## Architecture
 
@@ -48,7 +48,9 @@ Browser ◀──────────────── prefilled draft + fl
 | **Never invent a brand or a size.** Not visible → `null`, confidence 0 | A wrong size is worse than an empty field: it costs a failed hand-over |
 | **Confidence drives the UI**, not the other way round | The parent's attention goes only where it is needed |
 | **Children's names are removed.** Kids' gear often carries a sewn name label. The model reports names it can read; they are stripped from the text, never sent to the browser, never logged | Brand rule: no child's name on a public page |
-| **Price is computed, not generated** | A model's price is unexplainable; a rule can be shown and trusted |
+| **Price is computed from the market, not generated** | A model's price is unexplainable; a median of real second-hand listings can be shown and trusted |
+| **No price rather than a wrong price** | When size changes the price (a 1/4 vs. a 4/4 violin) and the size is unreadable, no suggestion is made |
+| **Publishing never blocks** | Size is free text and optional; a parent who does not know the size can still list |
 | **No new colours, no new menus** | The review screen uses the existing design system; listing must stay fast |
 | **"Fields edited by the parent" is logged at publication** | It is the real-world accuracy signal, beyond the test set |
 
@@ -56,31 +58,43 @@ Browser ◀──────────────── prefilled draft + fl
 
 A fixed test set, run through the same endpoint as the app, scored field by field against a hand-written ground truth.
 
-**Test set (10 items).** 7 demo photos (judo gi, violin, football boots, classical guitar, hockey skates, bike helmet, painter's box) and 3 real items with a readable size label (electronic keyboard, track jacket, turf football shoes). One multi-item photo was excluded: multi-item listings are out of scope for V1.
+**Test set (21 items).** 7 demo photos and 14 of the team's own items, 5 of them with a readable size label: judo gi, violin, football boots, guitars, hockey skates, bike helmet, painter's box, keyboard, track jackets, leggings, drum kit, rugby headgear, ballet set, acrylic paint set, pottery kit, football shirt, bugle, kids' bike.
 
-### Baseline `eval-v1` (prompt v1, 3 Dec 2026)
+### Results (prompt v1, 3 Dec 2026)
 
-| Field | Accuracy | Reading |
+| Field | Baseline `eval-v1` (10 items) | Extended `eval-v1.2` (21 items) |
 |---|---|---|
-| Activity | **100 %** | Including one item where the model was unsure and the field was flagged |
-| Product type | **90 %** | One debatable miss (box easel vs. painter's box) |
-| Brand | **100 %** | 6 brands found, none invented on the 4 items without a visible brand |
-| Size | **100 %** | Both readable labels read (152 cm, EU 34); nothing invented on the other 8 |
-| Condition | 40 % | The model defaults to « bon état » with low confidence, so it is flagged 9 times out of 10 |
+| Product type | 90 % | **95 %** |
+| Brand | 100 % | **95 %** |
+| Colour | — (not yet measured) | **100 %** |
+| Size | 100 % | **95 %** |
+| Condition | 40 % | 52 % — always flagged for the parent |
 
 | Latency p90 | Mean cost per listing |
 |---|---|
-| **4.4 s** (target < 10 s, with up to 3 photos) | **≈ $0.0009** |
+| **4.6 s** (target < 10 s, with up to 3 photos) | **≈ $0.001** |
 
-**What this shows.** The model reads what is there and does not make things up; when it hesitates, the interface tells the parent. **Limits:** 10 items is a small sample, only 2 had a readable label, condition labels are a human judgement, and answers vary slightly between runs.
+**What this shows.** The model reads what is printed on the item — including brands on a box or a bike frame that the human ground truth had missed at first — and when it hesitates, the interface says so. **Remaining errors:** one misread brand (« Skifty » for « Skirfy »), one size estimated from proportions (flagged as uncertain), one debatable product type. **Limits:** 21 items is still a small sample, condition labels are a human judgement, and answers vary slightly between runs.
 
 ### What real calls caught that a mock could not
 
 - The API rejected one form of the JSON schema (a nullable enum) — fixed before the baseline.
 - The model sometimes wrapped the title in the structure of the scored fields (`{"value": …}`) — now unwrapped deterministically, so raw JSON never reaches a parent.
+- A screenshot of an online shop produced the title « Photo non exploitable » — the form is now left untouched in that case.
+
+## Market-based price suggestion
+
+The suggested price is a **median of real second-hand listings**, collected by hand from marketplaces (there is no public API to call live):
+
+1. The item is recognised from the product type the model returns; the size band is used only where size really changes the price (instrument fractions, child vs. adult shoe sizes, skates).
+2. If the brand is detected and at least 3 observed listings share it, only those are kept.
+3. Each observed price is brought back to a « good condition » equivalent; the median is then adjusted to the item's condition, and the 25th–75th percentile range is shown.
+4. With fewer than 3 observations, it falls back to new price × condition coefficient, or makes no suggestion.
+
+What the parent sees: « Se vend 14 à 17 € d'occasion (3 annonces, pointure enfant, relevé déc. 2026) · très bon état → 17 € ». The condition coefficients are hypotheses, to be recalibrated as observations accumulate.
 
 ## Next
 
-1. **Colour in the evaluation.** The model already returns it; the ground truth and scoring will measure it.
-2. **Market-based price suggestion.** Median second-hand price observed on real listings, per item and per size band where size actually changes the price (instrument fractions, child vs. adult shoe sizes), adjusted for condition, with a range: « Se vend 12 à 18 € d'occasion · bon état → 15 € ». Fallback to new price × condition coefficient when no observation exists. Still deterministic and server-side.
-3. **Prompt v2**, measured against `eval-v1`: better condition estimates, no "size not visible" sentences in public descriptions, no English words, no contradictions.
+1. **Collect price observations** (5–8 listings per item) so that every common item gets a market price.
+2. **Prompt v2**, measured against `eval-v1`: better condition estimates, no "size not visible" sentences in public descriptions, no English words, no contradictions.
+3. **Grow the test set** with more readable size labels, the field where a larger sample matters most.

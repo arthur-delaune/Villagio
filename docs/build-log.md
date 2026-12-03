@@ -8,12 +8,12 @@ A high-level view of how the Villagio prototype is progressing. The product code
 
 ## December 2026
 
-### Dec 3: Snap-to-List running on the real model, baseline evaluation
-- **AI-prefilled listings, end to end.** A parent's photos go in, a prefilled listing comes out, on the real multimodal model. Real calls caught two issues a mock could not (a schema form the API rejects, a title wrapped in JSON); both are fixed.
-- **Baseline evaluation on 10 items.** Product type 90 %, brand 100 %, size 100 % (both readable labels read, nothing invented elsewhere), p90 latency 4.4 s, about $0.0009 per listing. Condition is weak (40 %) and is always flagged for the parent to confirm.
-- **Market-based pricing decided.** The suggested price will come from second-hand prices observed on real listings, adjusted for condition and, where it matters, size.
-
-→ Full write-up in [`snap-to-list.md`](snap-to-list.md)
+### Dec 3: Snap-to-List live in production, market-based pricing, simpler publishing
+- **Live.** The AI listing assistant now runs on the deployed site. The first real tests behaved as intended: a kit photo was read correctly (product, brand, size label) in about 3 s, and a screenshot of an online shop was rejected with a request for real photos instead of a made-up listing.
+- **The site fills itself.** Eleven new listings (drum kit, rugby headgear, ballet set, pottery kit, bugle, kids' bike…) were created from the team's own photos with Snap-to-List, then reviewed. Every photo was checked: gear only, no child, no readable name.
+- **Evaluation extended to 21 items.** Product type 95 %, brand 95 %, colour 100 %, size 95 %, p90 latency 4.6 s, about $0.001 per listing. Two "errors" turned out to be the model being right: the brands were printed on the box and on the bike frame.
+- **Market-based price suggestions.** The suggested price comes from second-hand prices observed on real listings, per item and per size band where size really changes the price, adjusted for condition, with a range. If the size matters but cannot be read, no price is suggested rather than a wrong one.
+- **Publishing that never blocks.** Size is now one free-text field (« 150 cm », « 11-12 ans », « M », « pointure 34 »); left empty, the listing shows « Taille unique ». The helmet and protection questions were removed from the form to keep listing fast.
 
 ## November 2026
 
@@ -54,4 +54,4 @@ A high-level view of how the Villagio prototype is progressing. The product code
 
 ---
 
-**Next up:** market-based price suggestions for Snap-to-List, local search by club and neighbourhood, and messaging between parents.
+**Next up:** collecting second-hand price observations, a measured prompt v2 for Snap-to-List, local search by club and neighbourhood.
