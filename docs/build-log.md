@@ -8,6 +8,11 @@ A high-level view of how the Villagio prototype is progressing. The product code
 
 ## December 2026
 
+### Dec 4: real second-hand prices, test traffic kept apart
+- **Market prices from real listings.** 202 second-hand listings collected from Leboncoin for 20 common items, by size band where size changes the price (violins, guitars, football boots, hockey skates). Lots, accessories sold alone, duplicates and outliers (a €5,000 concert violin) were removed. The suggested price is now a real market median: a 3/4 violin in very good condition → €93 (listed between €74 and €115). When the size cannot be read on the photos, no price is suggested rather than a wrong one.
+- **Team tests no longer pollute the learning signal.** Every analysis and correction is tagged with its environment and whether it is a test (team visit, or anything before the clubs launch). The correction report shows only real parents by default.
+- **Prices parents set feed the price base.** When no price was suggested and a parent publishes one, the report lists it, ready to be added to the market data after review: the price base grows with usage, without manual collection.
+
 ### Dec 3: Snap-to-List live in production, market-based pricing, simpler publishing
 - **Live.** The AI listing assistant now runs on the deployed site. The first real tests behaved as intended: a kit photo was read correctly (product, brand, size label) in about 3 s, and a screenshot of an online shop was rejected with a request for real photos instead of a made-up listing.
 - **The site fills itself.** 23 new listings (drum kit, rugby headgear, ballet set, clarinet, fencing jacket, rackets, craft kits, kids' bike…) were created from the team's own photos with Snap-to-List, then reviewed. Every photo was checked: gear only, no child, no readable name, no home interior. The prototype now shows 31 listings.
@@ -57,4 +62,4 @@ A high-level view of how the Villagio prototype is progressing. The product code
 
 ---
 
-**Next up:** collecting second-hand price observations, a weekly review of parents' correction rates (condition first), local search by club and neighbourhood.
+**Next up:** opening to the first clubs, a weekly review of parents' correction rates (condition first), local search by club and neighbourhood.

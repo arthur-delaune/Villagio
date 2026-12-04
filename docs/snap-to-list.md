@@ -147,7 +147,7 @@ Every analysis, and the listing that follows, is stored (EU region, server-only 
 
 ## Market-based price suggestion
 
-The suggested price is a **median of real second-hand listings**, collected by hand from marketplaces (there is no public API to call live):
+The suggested price is a **median of real second-hand listings**, collected from marketplaces (202 Leboncoin listings for 20 items on Dec 4, 2026; there is no public API to call live):
 
 1. The item is recognised from the product type the model returns; the size band is used only where size really changes the price (instrument fractions, child vs. adult shoe sizes, skates).
 2. If the brand is detected and at least 3 observed listings share it, only those are kept.
@@ -158,6 +158,6 @@ What the parent sees: « Se vend 14 à 17 € d'occasion (3 annonces, pointure e
 
 ## Next
 
-1. **Collect price observations** (5–8 listings per item) so that every common item gets a market price.
+1. **Refresh price observations** every 3–6 months (first collection: 202 Leboncoin listings, 20 items, Dec 4), and add the prices parents set when none was suggested.
 2. **Watch the parents' correction rates** weekly, starting with condition (anchoring) and brand.
 3. **Grow the test set from corrected listings**, so that measurement reflects real usage rather than a curated sample.
