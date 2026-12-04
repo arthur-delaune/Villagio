@@ -8,6 +8,9 @@ A high-level view of how the Villagio prototype is progressing. The product code
 
 ## December 2026
 
+### Dec 4: version frozen for evaluation
+- **Snap-to-List is frozen** as the reference version for the ESSEC individual AI project (git tag `gel-2026-12-05`): prompt v6, activity recognised on 100 % of the 33 test items, no size invented at high confidence, 4.6 s p90, about $0.001 per listing. Any later improvement will be measured and reported as "after freeze", so the evaluated numbers stay true.
+
 ### Dec 4: real second-hand prices, test traffic kept apart
 - **Market prices from real listings.** 202 second-hand listings collected from Leboncoin for 20 common items, by size band where size changes the price (violins, guitars, football boots, hockey skates). Lots, accessories sold alone, duplicates and outliers (a €5,000 concert violin) were removed. The suggested price is now a real market median: a 3/4 violin in very good condition → €93 (listed between €74 and €115). When the size cannot be read on the photos, no price is suggested rather than a wrong one.
 - **Team tests no longer pollute the learning signal.** Every analysis and correction is tagged with its environment and whether it is a test (team visit, or anything before the clubs launch). The correction report shows only real parents by default.
